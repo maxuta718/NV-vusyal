@@ -10,6 +10,7 @@ import java.io.Writer;
 import java.lang.reflect.Type;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -53,7 +54,7 @@ public final class NebulaModuleManager {
 
     private static void register(String category, String name, boolean defaultEnabled) {
         ModuleEntry entry = new ModuleEntry(name, defaultEnabled);
-        CATEGORIES.computeIfAbsent(category, k -> new java.util.ArrayList<>()).add(entry);
+        CATEGORIES.computeIfAbsent(category, k -> new ArrayList<>()).add(entry);
         BY_NAME.put(name, entry);
     }
 
