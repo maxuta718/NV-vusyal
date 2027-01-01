@@ -1,45 +1,15 @@
 package dev.nebulavisuals.client.gui;
 
+import dev.nebulavisuals.client.module.NebulaModuleManager;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 public final class NebulaClickGuiScreen extends Screen {
     private static final String[] CATEGORIES = {"Visuals", "Utils", "World", "Cosmetics"};
-    private static final Map<String, List<ModuleEntry>> MODULES = new LinkedHashMap<>();
-
     private String selectedCategory = "Visuals";
-
-    static {
-        MODULES.put("Visuals", List.of(
-                new ModuleEntry("ESP", false),
-                new ModuleEntry("Jump Circle", true),
-                new ModuleEntry("Trails", true),
-                new ModuleEntry("Hud", true),
-                new ModuleEntry("Keystrokes", true),
-                new ModuleEntry("Arrows", false),
-                new ModuleEntry("Item ESP", false),
-                new ModuleEntry("Item Physics", false),
-                new ModuleEntry("Particles", true),
-                new ModuleEntry("Shield", true)
-        ));
-        MODULES.put("Utils", List.of(
-                new ModuleEntry("FPS Boost", true),
-                new ModuleEntry("Ping Overlay", true)
-        ));
-        MODULES.put("World", List.of(
-                new ModuleEntry("Fullbright", false),
-                new ModuleEntry("Time Changer", false)
-        ));
-        MODULES.put("Cosmetics", List.of(
-                new ModuleEntry("Watermark", true),
-                new ModuleEntry("Cape", false)
-        ));
-    }
 
     public NebulaClickGuiScreen() {
         super(Text.literal("NebulaVisuals"));
@@ -52,22 +22,17 @@ public final class NebulaClickGuiScreen extends Screen {
 
     @Override
     public void render(DrawContext context, int mouseX, int mouseY, float delta) {
-        // Затемнение фона
         context.fill(0, 0, this.width, this.height, 0x88090B10);
 
         int panelW = Math.min(680, this.width - 32);
         int panelH = Math.min(390, this.height - 32);
         int x = (this.width - panelW) / 2;
         int y = (this.height - panelH) / 2;
-
         int sidebarW = 155;
 
-        // Основное окно
         fillRounded(context, x, y, panelW, panelH, 0xE612141A);
-        // Левый сайдбар
         fillRounded(context, x, y, sidebarW, panelH, 0xF20D0F14);
 
-        // Категории слева
         int catY = y + 18;
         for (String category : CATEGORIES) {
             boolean active = category.equals(selectedCategory);
@@ -80,14 +45,12 @@ public final class NebulaClickGuiScreen extends Screen {
             catY += rowH + 6;
         }
 
-        // Профиль внизу сайдбара
         int profY = y + panelH - 54;
         fillRounded(context, x + 10, profY, sidebarW - 20, 42, 0xFF171A22);
         context.drawTextWithShadow(this.textRenderer, "max_xnos", x + 20, profY + 8, 0xFFFFFFFF);
         context.drawTextWithShadow(this.textRenderer, "NebulaVisuals", x + 20, profY + 22, 0xFF8B6CFF);
 
-        // Сетка модулей (2 колонки)
-        List<ModuleEntry> list = MODULES.getOrDefault(selectedCategory, List.of());
+        List<NebulaModuleManager.ModuleEntry> list = NebulaModuleManager.getModules(selectedCategory);
         int gridX = x + sidebarW + 18;
         int gridY = y + 18;
         int gapX = 12;
@@ -96,7 +59,7 @@ public final class NebulaClickGuiScreen extends Screen {
         int cardH = 34;
 
         for (int i = 0; i < list.size(); i++) {
-            ModuleEntry mod = list.get(i);
+            NebulaModuleManager.ModuleEntry mod = list.get(i);
             int col = i % 2;
             int row = i / 2;
             int cx = gridX + col * (cardW + gapX);
@@ -109,7 +72,6 @@ public final class NebulaClickGuiScreen extends Screen {
             fillRounded(context, cx, cy, cardW, cardH, bg);
             context.drawTextWithShadow(this.textRenderer, mod.name, cx + 12, cy + 13, fg);
 
-            // Индикатор-точка справа
             int dotColor = mod.enabled ? 0xFF8B6CFF : 0xFF474D59;
             context.fill(cx + cardW - 18, cy + 13, cx + cardW - 10, cy + 21, dotColor);
         }
@@ -125,7 +87,6 @@ public final class NebulaClickGuiScreen extends Screen {
         int y = (this.height - panelH) / 2;
         int sidebarW = 155;
 
-        // Клик по категории
         int catY = y + 18;
         for (String category : CATEGORIES) {
             int rowH = 28;
@@ -136,8 +97,7 @@ public final class NebulaClickGuiScreen extends Screen {
             catY += rowH + 6;
         }
 
-        // Клик по карточке модуля
-        List<ModuleEntry> list = MODULES.getOrDefault(selectedCategory, List.of());
+        List<NebulaModuleManager.ModuleEntry> list = NebulaModuleManager.getModules(selectedCategory);
         int gridX = x + sidebarW + 18;
         int gridY = y + 18;
         int gapX = 12;
@@ -146,7 +106,7 @@ public final class NebulaClickGuiScreen extends Screen {
         int cardH = 34;
 
         for (int i = 0; i < list.size(); i++) {
-            ModuleEntry mod = list.get(i);
+            NebulaModuleManager.ModuleEntry mod = list.get(i);
             int col = i % 2;
             int row = i / 2;
             int cx = gridX + col * (cardW + gapX);
@@ -154,7 +114,7 @@ public final class NebulaClickGuiScreen extends Screen {
 
             if (mouseX >= cx && mouseX <= cx + cardW && mouseY >= cy && mouseY <= cy + cardH) {
                 if (button == 0) {
-                    mod.enabled = !mod.enabled;
+                    NebulaModuleManager.toggle(mod.name);
                     return true;
                 }
             }
@@ -175,15 +135,5 @@ public final class NebulaClickGuiScreen extends Screen {
         context.fill(x + w - 3, y + 1, x + w - 1, y + 3, color);
         context.fill(x + 1, y + h - 3, x + 3, y + h - 1, color);
         context.fill(x + w - 3, y + h - 3, x + w - 1, y + h - 1, color);
-    }
-
-    private static final class ModuleEntry {
-        final String name;
-        boolean enabled;
-
-        ModuleEntry(String name, boolean enabled) {
-            this.name = name;
-            this.enabled = enabled;
-        }
     }
 }
