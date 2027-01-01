@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "nebulavisuals",
+  "version": "${version}",
+  "name": "NebulaVisuals",
+  "description": "Lightweight client HUD for Minecraft 1.21.11",
+  "authors": ["max_xnos"],
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "dev.nebulavisuals.client.NebulaVisualsClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.16.10",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
